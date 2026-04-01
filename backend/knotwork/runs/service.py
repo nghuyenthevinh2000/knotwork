@@ -329,11 +329,20 @@ async def clone_run_as_draft(db: AsyncSession, run_id: str) -> Run:
         raise ValueError("Run not found")
     version = await get_latest_version(db, source.graph_id)
     if not version:
-        raise ValueError("Graph has no versions")
+        from knotwork.graphs.service import get_any_draft
+        version = await get_any_draft(db, source.graph_id)
+    if not version:
+        raise ValueError("Graph has no versions or drafts")
+    
+    is_draft_run = version.version_id is None
     draft = Run(
         workspace_id=source.workspace_id,
+        project_id=source.project_id,
+        objective_id=source.objective_id,
         graph_id=source.graph_id,
         graph_version_id=version.id,
+        draft_definition=version.definition if is_draft_run else None,
+        draft_snapshot_at=version.updated_at if is_draft_run else None,
         input=source.input,
         context_files=source.context_files,
         trigger="manual",
