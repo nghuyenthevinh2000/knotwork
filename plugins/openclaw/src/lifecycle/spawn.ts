@@ -81,7 +81,7 @@ export function spawnExecuteTask(deps: SpawnDeps, task: ExecutionTask, spawnCont
     }
     const subprocessParams = { task, pluginInstanceId, integrationSecret, knotworkUrl, taskLogPath }
     const buf: Buffer[] = []
-    const p = spawn('openclaw', ['gateway', 'call', 'knotwork.execute_task', '--params', JSON.stringify(subprocessParams)], {
+    const p = spawn(process.argv[0], [process.argv[1]!, 'gateway', 'call', 'knotwork.execute_task', '--params', JSON.stringify(subprocessParams)], {
       stdio: ['ignore', 'pipe', 'pipe'],
     })
     log(`subagent:spawned attempt=${attempt} id=${taskId} pid=${p.pid ?? 'unknown'}`)
